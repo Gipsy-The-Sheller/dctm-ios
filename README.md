@@ -52,8 +52,11 @@ open DCTM.xcodeproj
 
 `.github/workflows/ci.yml` runs on macOS, builds the bundled web assets,
 generates the Xcode project with XcodeGen, compiles an **unsigned** Release IPA
-for `iphoneos`, verifies `DCTM.app/WebAssets/dctm/index.html`, and uploads
-`DCTM-<version>-unsigned.ipa` + `.sha256` as a workflow artifact.
+for `iphoneos`, verifies `DCTM.app/WebAssets/dctm/index.html`, uploads
+`DCTM-<version>-unsigned.ipa` + `.sha256` as a workflow artifact, and runs the
+simulator unit tests (`DCTMTests`) covering bundled asset lookup, `PdfStore`,
+the loopback HTTP server, and an end-to-end hot-update
+download/verify/extract/activate/reset flow against a local fixture.
 
 ## Signing / distribution
 
