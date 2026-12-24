@@ -1,0 +1,71 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout iOS source
+        uses: actions/checkout@v4
+
+      - name: Checkout DCTM website repository
+        run: git clone --depth 1 https://github.com/Gipsy-The-Sheller/Gipsy-The-Sheller.github.io.git site
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build bundled web assets
+        run: python site/scripts/build_android_assets.py --repo site --dest DCTM/WebAssets
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          test -f DCTM/WebAssets/dctm/index.html
+          xcodegen generate
+
+      - name: Build unsigned IPA
+        run: |
+          VERSION=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
+          CODE=$(grep '^VERSION_CODE=' version.properties | cut -d= -f2)
+          echo "Building iOS ${VERSION} (${CODE})"
+          xcodebuild \
+            -project DCTM.xcodeproj \
+            -scheme DCTM \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$CODE" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          APP="build/Build/Products/Release-iphoneos/DCTM.app"
+          test -d "$APP"
+          test -f "$APP/WebAssets/dctm/index.html"
+          rm -rf Payload dist
+          mkdir -p Payload dist
+          cp -R "$APP" Payload/
+          zip -qry "dist/DCTM-${VERSION}-unsigned.ipa" Payload
+          shasum -a 256 "dist/DCTM-${VERSION}-unsigned.ipa" > "dist/DCTM-${VERSION}-unsigned.ipa.sha256"
+          ls -lh dist
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dctm-ios-unsigned-ipa
+          path: dist/*
+          if-no-files-found: error

@@ -1,0 +1,24 @@
+# Build output / generated files
+build/
+DerivedData/
+dist/
+Payload/
+*.xcarchive
+*.ipa
+*.dSYM.zip
+
+# Generated Xcode project (project.yml is the source of truth)
+DCTM.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+
+# Bundled website assets (generated from the website repo)
+DCTM/WebAssets/*
+!DCTM/WebAssets/.gitkeep
+
+# macOS / Python
+.DS_Store
+__pycache__/
+*.pyc

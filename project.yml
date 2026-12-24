@@ -1,0 +1,46 @@
+name: DCTM
+options:
+  bundleIdPrefix: org.gipsythesheller
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    from: 0.9.19
+targets:
+  DCTM:
+    type: application
+    platform: iOS
+    sources:
+      - path: DCTM
+        excludes:
+          - WebAssets
+          - Info.plist
+      - path: DCTM/WebAssets
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: ZIPFoundation
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.gipsythesheller.dctm
+        PRODUCT_NAME: DCTM
+        INFOPLIST_FILE: DCTM/Info.plist
+        MARKETING_VERSION: "1.1.1"
+        CURRENT_PROJECT_VERSION: "6"
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  DCTM:
+    build:
+      targets:
+        DCTM: all
+    run:
+      config: Debug
+    archive:
+      config: Release
