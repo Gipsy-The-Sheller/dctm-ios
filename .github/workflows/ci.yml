@@ -69,3 +69,18 @@ jobs:
           name: dctm-ios-unsigned-ipa
           path: dist/*
           if-no-files-found: error
+
+      - name: Run simulator tests
+        run: |
+          VERSION=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
+          CODE=$(grep '^VERSION_CODE=' version.properties | cut -d= -f2)
+          SIM_NAME=$(xcrun simctl list devices available | sed -n 's/^[[:space:]]*\(iPhone[^(]*\) (.*/\1/p' | head -n 1 | sed 's/[[:space:]]*$//')
+          echo "Simulator: ${SIM_NAME}"
+          xcodebuild \
+            -project DCTM.xcodeproj \
+            -scheme DCTM \
+            -destination "platform=iOS Simulator,name=${SIM_NAME}" \
+            -derivedDataPath build-tests \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$CODE" \
+            test

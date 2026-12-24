@@ -153,6 +153,7 @@ final class WebHotUpdateManager {
     private let appVersionCode: Int
     private let manifestURL: URL
     private let allowedHosts: Set<String>
+    private let allowedSchemes: Set<String>
 
     private var bundledVersion = ""
     private var activeRoot: URL?
@@ -178,12 +179,14 @@ final class WebHotUpdateManager {
          appVersion: String,
          appVersionCode: Int,
          manifestURL: URL = WebHotUpdateManager.defaultManifestURL,
-         allowedHosts: Set<String> = WebHotUpdateManager.defaultAllowedHosts) {
+         allowedHosts: Set<String> = WebHotUpdateManager.defaultAllowedHosts,
+         allowedSchemes: Set<String> = ["https"]) {
         self.filesRoot = filesRoot
         self.appVersion = appVersion
         self.appVersionCode = appVersionCode
         self.manifestURL = manifestURL
         self.allowedHosts = allowedHosts
+        self.allowedSchemes = allowedSchemes
         rootDir = filesRoot.appendingPathComponent("web-hot", isDirectory: true)
         versionsDir = rootDir.appendingPathComponent("versions", isDirectory: true)
         activeFile = rootDir.appendingPathComponent("active.json")
@@ -339,7 +342,8 @@ final class WebHotUpdateManager {
             }
             guard let urlString = bundle["url"] as? String,
                   let url = URL(string: urlString),
-                  url.scheme?.lowercased() == "https",
+                  let scheme = url.scheme?.lowercased(),
+                  allowedSchemes.contains(scheme),
                   let host = url.host?.lowercased(),
                   allowedHosts.contains(host) else {
                 throw HotError.invalidURL

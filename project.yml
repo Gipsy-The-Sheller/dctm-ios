@@ -35,12 +35,32 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_STYLE: Automatic
+  DCTMTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: DCTMTests
+    dependencies:
+      - target: DCTM
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.gipsythesheller.dctm.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DCTM.app/DCTM"
+        BUNDLE_LOADER: "$(TEST_HOST)"
 schemes:
   DCTM:
     build:
       targets:
         DCTM: all
+        DCTMTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - DCTMTests
     archive:
       config: Release

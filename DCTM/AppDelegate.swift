@@ -11,7 +11,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = WebViewController()
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            // Hosted unit tests do not need the WKWebView shell running.
+            window.rootViewController = UIViewController()
+        } else {
+            window.rootViewController = WebViewController()
+        }
         window.makeKeyAndVisible()
         self.window = window
         return true
